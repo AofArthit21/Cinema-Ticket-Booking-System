@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "Cinema Booking Assignment",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "showtimeId", "value": "show-1" },
+    { "key": "seatId", "value": "A1" },
+    { "key": "holdId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Dev Login (User)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('login succeeds', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"postman@local.test\",\n  \"role\": \"USER\"\n}" }, "url": "{{baseUrl}}/auth/dev-login" }
+        },
+        { "name": "Current User", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } }
+      ]
+    },
+    { "name": "Showtimes", "request": { "method": "GET", "url": "{{baseUrl}}/showtimes" } },
+    { "name": "Seat Map", "request": { "method": "GET", "url": "{{baseUrl}}/showtimes/{{showtimeId}}/seats" } },
+    {
+      "name": "Lock Seat",
+      "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "if (body.hold) pm.collectionVariables.set('holdId', body.hold.id);"] } }],
+      "request": { "method": "POST", "url": "{{baseUrl}}/showtimes/{{showtimeId}}/seats/{{seatId}}/lock" }
+    },
+    {
+      "name": "Confirm Booking (Mock Payment)",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"showtimeId\": \"{{showtimeId}}\",\n  \"seatId\": \"{{seatId}}\",\n  \"holdId\": \"{{holdId}}\"\n}" }, "url": "{{baseUrl}}/bookings/confirm" }
+    },
+    { "name": "My Bookings", "request": { "method": "GET", "url": "{{baseUrl}}/bookings/mine" } },
+    { "name": "Admin Bookings", "request": { "method": "GET", "url": "{{baseUrl}}/admin/bookings?showtime_id={{showtimeId}}" } },
+    { "name": "Admin Audit Logs", "request": { "method": "GET", "url": "{{baseUrl}}/admin/audit-logs" } }
+  ]
+}
